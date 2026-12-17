@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
+import { EventEmitter } from 'node:events';
 import { execFileSync } from 'node:child_process';
 import { command } from '../src/clipboard.ts';
 
@@ -30,21 +31,60 @@ test('macOS reads back file URLs from a unique pasteboard', { skip: process.plat
     }`);
   assert.deepEqual(JSON.parse(execFileSync(exe,args)),paths);
 });
-test('bundle registers scoped menus and a single active-file command', () => {
+async function setup(data = null, mac = true) {
+  const handlers = {}, saved = [], controls = {}, writes = [];
+  class Setting {
+    setName() { return this; }
+    setDesc() { return this; }
+    addDropdown(fn) { fn(this); return this; }
+    addToggle(fn) { fn(this); return this; }
+    addOption() { return this; }
+    setValue(value) { this.type = typeof value; return this; }
+    onChange(cb) { controls[this.type] = cb; }
+  }
+  class FileSystemAdapter { getFullPath(path) { return path; } }
+  class PluginSettingTab { containerEl = {empty(){}}; }
   const events = {}, commands = [], items = [];
   class TFile {}
   class Plugin {
     registerEvent() {}
+    registerDomEvent(_, type, fn) { handlers[type] = fn; }
+    loadData() { return data; }
+    saveData(value) { saved.push({...value}); }
+    addSettingTab(tab) { tab.display(); }
     addCommand(c) { commands.push(c); }
   }
-  let active = null;
+  const workspace = {on: (k,v)=>events[k]=v, getActiveFile:()=>workspace.active};
+  const childProcess = {
+    spawn(exe, args) {
+      writes.push(...args.slice(4));
+      const child = new EventEmitter();
+      child.stdin = new EventEmitter();
+      child.stdin.end = () => child.emit('exit', 0);
+      return child;
+    }
+  };
   const module = {};
-  runInNewContext(readFileSync('main.js','utf8'), {module, require: name =>
-    name === 'obsidian' ? {Plugin, TFile, getLanguage: ()=>'zh'} : {}});
+  runInNewContext(readFileSync('main.js','utf8'), {module, window:{}, process:{platform:'darwin',env:{}}, require: name =>
+    name === 'obsidian' ? {Plugin, PluginSettingTab, Setting, FileSystemAdapter, Notice: class {},
+      Platform:{isMacOS:mac}, TFile, getLanguage: ()=>'zh'} : name === 'child_process' ? childProcess : {}});
   const plugin = new module.exports.default();
-  plugin.app = {workspace: {on: (k,v)=>events[k]=v, getActiveFile:()=>active}};
-  plugin.onload();
-  const menu = {addItem(fn) { fn({setTitle(t){items.push(t);return this},setIcon(){return this},onClick(){}}); }};
+  plugin.app = {workspace, vault:{adapter:new FileSystemAdapter()}};
+  await plugin.onload();
+  const menu = {addItem(fn) {
+    const item = {
+      setTitle(title) { this.title = title; return this; },
+      setSection(section) { this.section = section; return this; },
+      setIcon() { return this; },
+      onClick() {}
+    };
+    fn(item);
+    items.push([item.title, item.section]);
+  }};
+  return {events, commands, items, menu, workspace, TFile, controls, saved, handlers, writes};
+}
+test('bundle registers scoped menus and a single active-file command', async () => {
+  const {events, commands, items, menu, workspace, TFile} = await setup();
   const f = new TFile();
   events['file-menu'](menu,{},'file-explorer-context-menu');
   events['file-menu'](menu,f,'link-context-menu');
@@ -52,10 +92,61 @@ test('bundle registers scoped menus and a single active-file command', () => {
   assert.equal(items.length,0);
   events['file-menu'](menu,f,'file-explorer-context-menu');
   events['files-menu'](menu,[f,f],'file-explorer-context-menu');
-  assert.deepEqual(items,['复制文件','复制文件']);
+  assert.deepEqual(items,[['复制文件','info'],['复制文件','info']]);
   assert.equal(commands.length,1);
   assert.equal(commands[0].hotkeys,undefined);
   assert.equal(commands[0].checkCallback(true),false);
-  active = f;
+  workspace.active = f;
   assert.equal(commands[0].checkCallback(true),true);
+});
+test('menu position changes immediately and survives reload', async () => {
+  const {events, menu, items, controls, saved, TFile} = await setup({position:'invalid'});
+  const open = () => events['file-menu'](menu,new TFile(),'file-explorer');
+  open();
+  for (const position of ['action','system','plugins']) {
+    await controls.string(position);
+    open();
+  }
+  assert.deepEqual(items.map(x=>x[1]), ['info','action','system','']);
+  await controls.boolean(false);
+  const next = await setup(saved.at(-1));
+  next.events['files-menu'](next.menu,[new next.TFile()],'file-explorer');
+  assert.equal(next.items[0][1],'');
+  next.handlers.keydown({get key(){throw new Error('disabled')}});
+});
+for (const mac of [true,false]) test(mac ? 'Explorer Command+C' : 'Explorer Ctrl+C', async () => {
+  const {handlers, workspace,TFile,writes} = await setup(null, mac);
+  let blocked = 0;
+  const target = {closest:()=>null};
+  const doc = {activeElement:target, body:target, querySelector:()=>null, getSelection:()=>null};
+  const view = {containerEl:{ownerDocument:doc,contains:()=>false}, getViewType:()=> 'file-explorer'};
+  const key = (extra={}) => handlers.keydown({key:'c',metaKey:mac,ctrlKey:!mac,target,
+    preventDefault(){blocked++},stopPropagation(){},...extra});
+  const rows = ['中文.md','a b.pdf'].map(path=>({file:Object.assign(new TFile(),{path})}));
+  key();
+  workspace.activeLeaf = {view};
+  key();
+  view.tree = {getSelectedItems:()=>rows};
+  for(const prop of ['shiftKey','altKey','repeat','isComposing','defaultPrevented']) key({[prop]:true});
+  key({ctrlKey:mac,metaKey:!mac});
+  key({key:'v'});
+  view.getViewType = ()=>'markdown';
+  key();
+  view.getViewType = ()=>'file-explorer';
+  target.closest = ()=>target;
+  key();
+  target.closest = ()=>null;
+  doc.getSelection = ()=>'text';
+  key();
+  doc.getSelection = ()=>null;
+  doc.querySelector = ()=>target;
+  key();
+  doc.querySelector = ()=>null;
+  rows.push({file:{}});
+  key();
+  rows.pop();
+  assert.equal(blocked,0);
+  key();
+  assert.equal(blocked,1);
+  assert.deepEqual(writes,['中文.md','a b.pdf']);
 });

@@ -1,8 +1,14 @@
 import { FileSystemAdapter, getLanguage, Menu, Notice, Plugin, TAbstractFile, TFile } from 'obsidian';
 import { copyFiles, MissingTool } from './clipboard';
 
+import { CopySettingsTab, readSettings } from './settings';
+import { shortcutFiles } from './explorer';
+
 export default class CopyAsFile extends Plugin {
-  onload() {
+  options = readSettings(null);
+
+  async onload() {
+    this.options = readSettings(await this.loadData());
     const zh = ['zh', 'zh-CN', 'zh-Hans'].includes(getLanguage());
     const { workspace, vault } = this.app;
     const copy = async (files: TFile[]) => {
@@ -23,10 +29,25 @@ export default class CopyAsFile extends Plugin {
     const addItem = (menu: Menu, files: TAbstractFile[], source: string) => {
       if (!['file-explorer', 'file-explorer-context-menu'].includes(source) || !files.length || !files.every(file => file instanceof TFile)) return;
       menu.addItem(item => item.setTitle(zh ? '复制文件' : 'Copy as file')
+        .setSection(this.options.position === 'plugins' ? '' : this.options.position)
         .setIcon('copy').onClick(() => copy(files)));
     };
     this.registerEvent(workspace.on('file-menu', (menu, file, source) => addItem(menu, [file], source)));
     this.registerEvent(workspace.on('files-menu', addItem));
+    this.addSettingTab(new CopySettingsTab(this, zh));
+    // A global command hotkey would also consume the editor's native copy action.
+    const onKey = (event: KeyboardEvent) => {
+      if (!this.options.shortcut) return;
+      const files = shortcutFiles(workspace, event);
+      if (!files) return;
+      event.preventDefault();
+      event.stopPropagation();
+      void copy(files);
+    };
+    this.registerDomEvent(window, 'keydown', onKey, true);
+    this.registerEvent(workspace.on('window-open', (_, win) => {
+      this.registerDomEvent(win, 'keydown', onKey, true);
+    }));
     this.addCommand({
       id: 'copy-current-file',
       name: zh ? '复制当前文件到系统剪贴板' : 'Copy current file as file',

@@ -1,14 +1,32 @@
 # Copy as File
 
-[简体中文](README.zh-CN.md) · [Download](https://github.com/G-JW/obsidian-copy-as-file/releases/latest)
+[简体中文](README.zh-CN.md) · [Install in Obsidian](https://community.obsidian.md/plugins/copy-as-file) · [Releases](https://github.com/G-JW/obsidian-copy-as-file/releases)
 
-Right-click a note, PDF, image or several files in the Obsidian file explorer and select **Copy as file**. Paste into a file manager or an app that accepts file attachments. Keep the originals in place until you paste. The clipboard holds references to the saved files.
+Copy notes, PDFs, images or other files from Obsidian and paste them into a folder or an app that accepts file attachments. The clipboard points to the saved files. Keep them in place until you paste.
 
-To copy the open file, run **Copy current file as file** from the command palette. Assign a shortcut in **Settings → Hotkeys** if you like. Regular text copying stays unchanged. Folder and mixed file/folder selections have no menu item.
+![Menu preview showing Copy as file directly above Copy path](docs/menu-en.png)
+
+## Copy a file
+
+- **Right-click** one or more files in the file explorer and choose **Copy as file**. Folder and mixed selections are excluded.
+- **Use the keyboard** with the file explorer focused. Press **⌘C** on macOS or **Ctrl+C** on Windows and Linux. To select a file without opening it, hold Option on macOS or Alt on Windows and Linux while clicking a file. A regular click may move focus to the editor.
+- **Copy the open file** with **Copy current file as file** in the command palette. This command uses the active document, even when you selected other files in the explorer.
+
+## Settings
+
+Open **Settings → Copy as File**. Choose the group for the next context menu. The default puts the action next to **Copy path**. You can also group it with file actions, system actions or other plugins. Exact order depends on Obsidian and other plugins.
+
+![Settings preview with menu position and file explorer shortcut](docs/settings-en.png)
+
+The explorer shortcut is on by default. Turn it off here if another plugin uses the same keys. Editing, renaming and search fields keep their usual copy behavior. If you previously assigned ⌘C or Ctrl+C to the active-file command in **Settings → Hotkeys**, remove that global binding to avoid overriding text copy.
 
 ## Install
 
-Requires desktop Obsidian 1.8.7 or newer. Download **main.js** and **manifest.json** from the same release. Put both in `.obsidian/plugins/copy-as-file/` inside your vault, reload Obsidian and enable **Copy as File** under **Community plugins**.
+Requires desktop Obsidian 1.8.7 or newer. In **Settings → Community plugins → Browse**, search for **GJW**, choose **Copy as File**, then install and enable it.
+
+For manual installation, download **main.js** and **manifest.json** from the same [release](https://github.com/G-JW/obsidian-copy-as-file/releases/latest). Put both in `.obsidian/plugins/copy-as-file/` in your vault, reload plugins and enable **Copy as File**.
+
+## Platform support
 
 | Desktop | Clipboard helper | Format |
 | --- | --- | --- |
@@ -18,6 +36,8 @@ Requires desktop Obsidian 1.8.7 or newer. Download **main.js** and **manifest.js
 | Linux, Wayland | Install wl-clipboard for wl-copy | text/uri-list |
 
 Linux helpers must be on Obsidian's PATH. Some file managers require additional formats. App sandboxes or enterprise restrictions may block clipboard access or helper processes. The plugin reports a missing Linux tool and never installs software. There is no plain-text fallback.
+
+The shortcut reads the focused explorer’s internal selection because Obsidian has no public API for keyboard selections. If this changes, use the right-click menu or command palette.
 
 ## Privacy
 
