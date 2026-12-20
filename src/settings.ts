@@ -1,4 +1,4 @@
-import { PluginSettingTab, Setting } from 'obsidian';
+import { Platform, PluginSettingTab, Setting } from 'obsidian';
 import type CopyAsFile from './main';
 
 const positions = {
@@ -14,6 +14,7 @@ export function readSettings(data: unknown) {
   return {
     position: typeof position === 'string' && Object.hasOwnProperty.call(positions, position)
       ? position : 'info',
+    preferShare: 'preferShare' in value && value.preferShare === true,
     shortcut: !('shortcut' in value && value.shortcut === false)
   };
 }
@@ -27,8 +28,8 @@ export class CopySettingsTab extends PluginSettingTab {
     const { containerEl, owner, zh } = this;
     containerEl.empty();
     new Setting(containerEl)
-      .setName(zh ? '右键菜单位置' : 'Context menu position')
-      .setDesc(zh ? '下次打开文件右键菜单时生效。' : 'Applies the next time you open the file menu.')
+      .setName(zh ? (Platform.isMobile ? '文件菜单位置' : '右键菜单位置') : 'Context menu position')
+      .setDesc(zh ? '下次打开文件菜单时生效。' : 'Applies the next time you open the file menu.')
       .addDropdown(dropdown => {
         for (const [key, labels] of Object.entries(positions)) {
           dropdown.addOption(key, labels[zh ? 1 : 0]);
@@ -38,6 +39,16 @@ export class CopySettingsTab extends PluginSettingTab {
           await owner.saveData(owner.options);
         });
       });
+    if (Platform.isMobile) {
+      new Setting(containerEl)
+        .setName(zh ? '始终使用系统分享' : 'Always use the share sheet')
+        .setDesc(zh ? '跳过剪贴板，直接分享原文件。' : 'Skip the clipboard and share the original file.')
+        .addToggle(toggle => toggle.setValue(owner.options.preferShare).onChange(async preferShare => {
+          owner.options.preferShare = preferShare;
+          await owner.saveData(owner.options);
+        }));
+      return;
+    }
     new Setting(containerEl)
       .setName(zh ? '文件列表复制快捷键' : 'File explorer copy shortcut')
       .setDesc(zh ? '仅在文件列表有焦点时，用 ⌘C 或 Ctrl+C 复制选中的文件。'
