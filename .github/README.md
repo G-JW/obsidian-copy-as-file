@@ -1,14 +1,22 @@
 # Copy as File
 
-[简体中文](../README.zh-CN.md) · [Install in Obsidian](https://community.obsidian.md/plugins/copy-as-file) · [Releases](https://github.com/G-JW/obsidian-copy-as-file/releases)
+[简体中文](https://github.com/G-JW/obsidian-copy-as-file/blob/main/README.zh-CN.md) · [Install in Obsidian](https://community.obsidian.md/plugins/copy-as-file) · [Releases](https://github.com/G-JW/obsidian-copy-as-file/releases)
 
-Copy notes, PDFs, images or other files from Obsidian and paste them into a folder or an app that accepts file attachments. On desktop, the clipboard points to the saved files. Keep them in place until you paste.
+**Paste a note, PDF, or image into an AI chat as an attachment.** You can also paste files into an email or a folder.
 
-**Try it in an AI chat.** Copy a PDF and your meeting notes, paste them into a chat that accepts those attachments, then ask “Which decisions changed the timeline?” Check the attachments and the destination’s privacy settings before sending.
+Try it with ChatGPT or another chat that accepts pasted files.
 
-![Menu preview showing Copy as file directly above Copy path](../docs/menu-en.png)
+1. Select your meeting notes and a project brief in Obsidian’s file explorer.
+2. Right-click the selection and choose **Copy as file**.
+3. Paste into the chat, check the attachments, then ask *“Which decisions changed the project timeline?”*
+
+On a phone or tablet, long-press a file and choose **Copy or share file**. If the clipboard cannot accept the file, choose an app from the share sheet.
+
+![Menu preview showing Copy as file directly above Copy path](https://raw.githubusercontent.com/G-JW/obsidian-copy-as-file/main/docs/menu-en.png)
 
 ## Desktop
+
+The clipboard points to the saved files. Keep them in place until you paste.
 
 - **Right-click** one or more files in the file explorer and choose **Copy as file**. Folder and mixed selections are excluded.
 - **Use the keyboard** with the file explorer focused. Press **⌘C** on macOS or **Ctrl+C** on Windows and Linux. To select a file without opening it, hold Option on macOS or Alt on Windows and Linux while clicking a file. A regular click may move focus to the editor.
@@ -28,7 +36,7 @@ Mobile behavior depends on the device and receiving app. The native share fallba
 
 Open **Settings → Copy as File**. Choose the group for the next context menu. The default puts the action next to **Copy path**. You can also group it with file actions, system actions or other plugins. Exact order depends on Obsidian and other plugins.
 
-![Settings preview with menu position and file explorer shortcut](../docs/settings-en.png)
+![Settings preview with menu position and file explorer shortcut](https://raw.githubusercontent.com/G-JW/obsidian-copy-as-file/main/docs/settings-en.png)
 
 The explorer shortcut is on by default. Turn it off here if another plugin uses the same keys. Editing, renaming and search fields keep their usual copy behavior. If you previously assigned ⌘C or Ctrl+C to the active-file command in **Settings → Hotkeys**, remove that global binding to avoid overriding text copy.
 
@@ -62,4 +70,4 @@ Use Node.js 24. Run `npm ci`, `npm run lint`, `npm run build` and `npm test` in 
 
 To test in a spare vault, select two files with spaces and non-English names. Paste into an empty folder and check both names and contents. Verify that a mixed selection hides the action, the command targets the active file, and disabling the plugin removes the menu item.
 
-[MIT](../LICENSE) © GJW
+[MIT](https://github.com/G-JW/obsidian-copy-as-file/blob/main/LICENSE) © GJW
