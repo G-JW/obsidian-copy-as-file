@@ -1,6 +1,6 @@
 # Copy as File
 
-[English](README.md) · [在 Obsidian 中安装](https://community.obsidian.md/plugins/copy-as-file) · [版本下载](https://github.com/G-JW/obsidian-copy-as-file/releases)
+[English](.github/README.md) · [在 Obsidian 中安装](https://community.obsidian.md/plugins/copy-as-file) · [版本下载](https://github.com/G-JW/obsidian-copy-as-file/releases)
 
 从 Obsidian 复制笔记、PDF、图片等文件，粘贴到系统文件夹或接受附件的应用中。剪贴板保存的是磁盘文件的引用，粘贴前请保留原文件。
 
