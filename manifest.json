@@ -1,10 +1,10 @@
 {
   "id": "copy-as-file",
   "name": "Copy as File",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "minAppVersion": "1.8.7",
-  "description": "Copy one or more files from the file explorer to the system clipboard for pasting into other apps.",
+  "description": "Copy files from the file explorer to paste into chats, emails, and folders. On mobile, share files when direct copying is unavailable.",
   "author": "GJW",
   "authorUrl": "https://github.com/G-JW",
-  "isDesktopOnly": true
+  "isDesktopOnly": false
 }

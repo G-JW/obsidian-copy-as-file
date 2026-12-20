@@ -13,3 +13,7 @@ For a release, update the manifest, package version, lockfile and compatibility 
 ## 1.1 checks
 
 On macOS with Obsidian 1.15.1, verified the settings controls, the default menu location above Copy path and a successful copy notice after Option-click and Command+C. The keyboard selection comes from the internal file tree. Check its behavior after app upgrades. Verify alternate sections, mixed selections, shortcut opt-out and editable fields with the bundled tests. Windows and Linux CI test the clipboard helper independently of Obsidian.
+
+## 1.2 device checks
+
+On both iOS and Android, enable the release in a test vault. Long-press a PNG, check paste in a compatible app, then repeat with a PDF and a Markdown note. Confirm the share sheet offers the original file when clipboard transfer is unavailable. Cancel, enable Always use the share sheet, and retry from the command palette. Verify multi-selection is shared together or explicitly declined, never partially copied. Test an offline file and a single file over 32 MiB. These device checks remain pending.

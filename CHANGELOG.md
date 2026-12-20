@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0
+
+- Added **Copy or share file** on iOS, iPadOS and Android. Supported single files use the clipboard first. Other files use the share sheet where available.
+- Added **Always use the share sheet** on mobile. Desktop clipboard helpers and keyboard shortcuts only load or register on desktop.
+- Restored the menu and settings previews in the community guide and added an AI chat example.
+- Mobile APIs were tested with mocks. Device and destination app behavior still needs verification.
+
 ## 1.1.0
 
 - Choose one of four context menu groups under **Settings → Copy as File**. The default places the action beside **Copy path**.
